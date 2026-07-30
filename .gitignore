@@ -14,13 +14,7 @@ out/
 .vite/
 
 # Environment Variables & Secrets
-.env
-**/.env
-.env.local
 .env.*.local
-.env.development
-.env.test
-.env.production
 !.env.example
 !**/.env.example
 .mcp.json
@@ -66,7 +60,6 @@ cypress/videos/
 cypress/screenshots/
 
 # IDEs & Code Editors
-.vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
@@ -88,3 +81,7 @@ cypress/screenshots/
 ehthumbs.db
 Thumbs.db
 desktop.ini
+branch_structure.json
+temp_auto_push.bat
+temp_interactive_push.bat
+config.bat
