@@ -14,8 +14,6 @@ out/
 .vite/
 
 # Environment Variables & Secrets
-.env
-.env.*
 !.env.example
 !.env.*.example
 !**/.env.example
@@ -84,3 +82,4 @@ cypress/screenshots/
 ehthumbs.db
 Thumbs.db
 desktop.ini
+config.bat
