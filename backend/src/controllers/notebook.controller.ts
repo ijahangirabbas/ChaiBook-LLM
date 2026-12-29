@@ -1,5 +1,6 @@
 import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
+import { requireAuthContext } from '../utils/auth-context.utils';
 import { notebookRepository } from '../repositories/notebook.repository';
 import { sourceRepository } from '../repositories/source.repository';
 import { createNotebookSchema, updateNotebookSchema, paginationQuerySchema } from '../validators';
@@ -12,7 +13,9 @@ import { invalidateNotebookCache } from '../services/notebook-cache.service';
 export class NotebookController {
   async getNotebooks(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const { page, limit } = paginationQuerySchema.parse(req.query);
 
       const result = await notebookRepository.getNotebooks(workspaceId, page, limit);
@@ -30,7 +33,9 @@ export class NotebookController {
   async getNotebookById(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { id } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const notebook = await notebookRepository.getNotebookById(id, workspaceId);
 
       if (!notebook) {
@@ -48,8 +53,10 @@ export class NotebookController {
   async createNotebook(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const validated = createNotebookSchema.parse(req.body);
-      const workspaceId = req.user?.workspaceId || 'default';
-      const userId = req.user?.id || 'default-user';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
+      const userId = auth.userId;
 
       const newNotebook = await notebookRepository.createNotebook({
         ...validated,
@@ -67,7 +74,9 @@ export class NotebookController {
   async updateNotebook(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { id } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const validated = updateNotebookSchema.parse(req.body);
 
       const updated = await notebookRepository.updateNotebook(id, workspaceId, validated);
@@ -87,8 +96,10 @@ export class NotebookController {
   async duplicateNotebook(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { id } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
-      const userId = req.user?.id || 'default-user';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
+      const userId = auth.userId;
 
       const duplicated = await notebookRepository.duplicateNotebook(id, workspaceId, userId);
       if (!duplicated) {
@@ -123,7 +134,9 @@ export class NotebookController {
   async favoriteNotebook(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { id } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const success = await notebookRepository.toggleFavorite(id, workspaceId);
       if (!success) {
@@ -141,7 +154,9 @@ export class NotebookController {
   async archiveNotebook(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { id } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const success = await notebookRepository.toggleArchive(id, workspaceId);
       if (!success) {
@@ -159,7 +174,9 @@ export class NotebookController {
   async deleteNotebook(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { id } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const deleted = await notebookRepository.deleteNotebook(id, workspaceId);
 
       if (!deleted) {
@@ -177,7 +194,9 @@ export class NotebookController {
   async getNotebookSources(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { id } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const notebook = await notebookRepository.getNotebookById(id, workspaceId);
       if (!notebook) {

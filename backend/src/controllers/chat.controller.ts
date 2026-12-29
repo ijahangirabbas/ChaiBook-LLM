@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { ragService } from '../services/rag.service';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
+import { requireAuthContext } from '../utils/auth-context.utils';
 import { notebookRepository } from '../repositories/notebook.repository';
 import { conversationRepository } from '../repositories/conversation.repository';
 import { chatStreamSchema, createConversationSchema, cursorPaginationQuerySchema } from '../validators';
@@ -15,7 +16,9 @@ export class ChatController {
   async createConversation(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { notebookId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const validated = createConversationSchema.parse(req.body);
 
       const notebook = await notebookRepository.getNotebookById(notebookId, workspaceId);
@@ -43,7 +46,9 @@ export class ChatController {
       if (req.headers['idempotency-key'] && !idempotency) return;
 
       const { notebookId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const validated = chatStreamSchema.parse(req.body);
 
       const notebook = await notebookRepository.getNotebookById(notebookId, workspaceId);
@@ -114,7 +119,9 @@ export class ChatController {
   async getConversations(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { notebookId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const { cursor, limit } = cursorPaginationQuerySchema.parse(req.query);
 
       const notebook = await notebookRepository.getNotebookById(notebookId, workspaceId);
@@ -145,7 +152,9 @@ export class ChatController {
   async getMessages(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { conversationId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const { cursor, limit } = cursorPaginationQuerySchema.parse(req.query);
 
       const messages = await conversationRepository.getMessages(conversationId, workspaceId, {
@@ -177,7 +186,9 @@ export class ChatController {
 
   async getWorkspaceConversations(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const { cursor, limit } = cursorPaginationQuerySchema.parse(req.query);
 
       const rows = await conversationRepository.getConversationsForWorkspace(workspaceId, { cursor, limit });
@@ -199,7 +210,9 @@ export class ChatController {
   async deleteConversation(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { conversationId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const deleted = await conversationRepository.deleteConversation(conversationId, workspaceId);
 

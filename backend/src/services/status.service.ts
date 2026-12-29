@@ -38,7 +38,7 @@ class StatusService {
     type: SourceType,
     status: SourceIndexingStatus = 'uploading',
     progress = 0,
-    workspaceId = 'default',
+    workspaceId: string,
     rawContent?: string,
     url?: string
   ): Promise<SourceIndexingState> {

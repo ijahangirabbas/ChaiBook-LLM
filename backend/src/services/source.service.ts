@@ -14,7 +14,7 @@ import { Document } from '@langchain/core/documents';
 export interface ProcessSourceParams {
   sourceId: string;
   notebookId: string;
-  workspaceId?: string;
+  workspaceId: string;
   sourceType: SourceType;
   title: string;
   url?: string;
@@ -26,7 +26,7 @@ export interface ProcessSourceParams {
 
 export class SourceService {
   async processAndIndexSource(params: ProcessSourceParams): Promise<void> {
-    const { sourceId, notebookId, workspaceId = 'default', sourceType, title, jobId } = params;
+    const { sourceId, notebookId, workspaceId, sourceType, title, jobId } = params;
     let resolvedFilePath = params.filePath;
     let tempDownloadPath: string | undefined;
 
@@ -180,7 +180,7 @@ export class SourceService {
     }
   }
 
-  async reindexSource(sourceId: string, workspaceId = 'default'): Promise<void> {
+  async reindexSource(sourceId: string, workspaceId: string): Promise<void> {
     const dbSource = await prisma.source.findFirst({
       where: { id: sourceId, workspaceId, deletedAt: null },
     });
@@ -206,7 +206,7 @@ export class SourceService {
     await enqueueIngestionJob(processParams);
   }
 
-  async deleteSource(sourceId: string, workspaceId = 'default'): Promise<boolean> {
+  async deleteSource(sourceId: string, workspaceId: string): Promise<boolean> {
     const dbSource = await prisma.source.findFirst({
       where: { id: sourceId, workspaceId, deletedAt: null },
     });

@@ -29,6 +29,17 @@ async function bootstrap() {
         return;
       }
       if (req.url === '/metrics') {
+        if (!config.metricsToken) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, code: 'NOT_FOUND', message: 'Metrics endpoint is disabled' }));
+          return;
+        }
+        const auth = req.headers.authorization;
+        if (auth !== `Bearer ${config.metricsToken}`) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, code: 'UNAUTHORIZED', message: 'Invalid metrics token' }));
+          return;
+        }
         res.writeHead(200, { 'Content-Type': register.contentType });
         res.end(await register.metrics());
         return;

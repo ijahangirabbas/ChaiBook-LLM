@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from './auth.middleware';
 import { checkChatRateLimit, checkUploadRateLimit } from '../services/rate-limit.service';
 import { sendError } from '../utils/http-response.utils';
+import { requireAuthContext } from '../utils/auth-context.utils';
 
 function setRateLimitHeaders(res: Response, result: { limit: number; remaining: number; resetAt: number }) {
   res.setHeader('X-RateLimit-Limit', String(result.limit));
@@ -14,7 +15,9 @@ export async function chatRateLimitMiddleware(
   res: Response,
   next: NextFunction
 ): Promise<void> {
-  const workspaceId = req.user?.workspaceId || 'default';
+  const auth = requireAuthContext(req, res);
+  if (!auth) return;
+  const workspaceId = auth.workspaceId;
   const result = await checkChatRateLimit(workspaceId);
   setRateLimitHeaders(res, result);
 
@@ -34,7 +37,9 @@ export async function uploadRateLimitMiddleware(
   res: Response,
   next: NextFunction
 ): Promise<void> {
-  const workspaceId = req.user?.workspaceId || 'default';
+  const auth = requireAuthContext(req, res);
+  if (!auth) return;
+  const workspaceId = auth.workspaceId;
   const result = await checkUploadRateLimit(workspaceId);
   setRateLimitHeaders(res, result);
 

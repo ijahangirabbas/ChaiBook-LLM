@@ -12,7 +12,9 @@ const RETRIEVE_CANDIDATES = 20;
 const FINAL_TOP_K = 5;
 
 export class VectorService {
-  private vectorStore = VectorFactory.getVectorStore();
+  private get vectorStore() {
+    return VectorFactory.getVectorStore();
+  }
 
   async indexDocuments(documents: Document[]): Promise<void> {
     await this.vectorStore.upsertDocuments(documents);

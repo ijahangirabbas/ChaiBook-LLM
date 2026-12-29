@@ -5,6 +5,7 @@ import { statusService } from '../services/status.service';
 import { s3Service } from '../services/s3.service';
 import { SourceType } from '../types/source.types';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
+import { requireAuthContext } from '../utils/auth-context.utils';
 import { notebookRepository } from '../repositories/notebook.repository';
 import { sourceRepository } from '../repositories/source.repository';
 import { chunkRepository } from '../repositories/chunk.repository';
@@ -27,7 +28,9 @@ export class SourceController {
   async createUploadIntent(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { notebookId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const validated = uploadIntentSchema.parse(req.body);
       const { filename, contentType } = validated;
 
@@ -68,7 +71,9 @@ export class SourceController {
   async createSource(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { notebookId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       // Enforce notebook ownership check
       const notebook = await notebookRepository.getNotebookById(notebookId, workspaceId);
@@ -172,7 +177,9 @@ export class SourceController {
   // GET /api/v1/sources
   async listWorkspaceSources(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const { cursor, limit } = cursorPaginationQuerySchema.parse(req.query);
       const rows = await sourceRepository.getSourcesForWorkspace(workspaceId, { cursor, limit });
       const page = buildCursorResult(
@@ -195,7 +202,9 @@ export class SourceController {
   async getSourceStatus(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { sourceId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const source = await sourceRepository.getSourceById(sourceId, workspaceId);
       if (!source) {
@@ -220,7 +229,9 @@ export class SourceController {
   async getSourceEvents(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { sourceId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const source = await sourceRepository.getSourceById(sourceId, workspaceId);
       if (!source) {
@@ -244,7 +255,9 @@ export class SourceController {
   async getSourcePreview(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { sourceId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const source = await sourceRepository.getSourceById(sourceId, workspaceId);
       if (!source) {
@@ -275,7 +288,9 @@ export class SourceController {
   async getSourceContent(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { sourceId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const source = await sourceRepository.getSourceById(sourceId, workspaceId);
       if (!source) {
@@ -304,7 +319,9 @@ export class SourceController {
   async getSourceTranscript(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { sourceId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const source = await sourceRepository.getSourceById(sourceId, workspaceId);
       if (!source) {
@@ -337,7 +354,9 @@ export class SourceController {
   async deleteSource(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { sourceId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const deleted = await sourceService.deleteSource(sourceId, workspaceId);
       if (!deleted) {
@@ -359,7 +378,9 @@ export class SourceController {
   async reindexSource(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { sourceId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const source = await sourceRepository.getSourceById(sourceId, workspaceId);
       if (!source) {

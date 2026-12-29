@@ -1,5 +1,6 @@
 import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
+import { requireAuthContext } from '../utils/auth-context.utils';
 import { chunkRepository } from '../repositories/chunk.repository';
 import { sendError, sendSuccess } from '../utils/http-response.utils';
 
@@ -7,7 +8,9 @@ export class ChunkController {
   async getChunk(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { chunkId } = req.params;
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
 
       const chunk = await chunkRepository.getChunkById(chunkId, workspaceId);
       if (!chunk) {

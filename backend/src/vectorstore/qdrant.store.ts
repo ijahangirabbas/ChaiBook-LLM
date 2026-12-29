@@ -13,16 +13,21 @@ import { embeddingDuration } from '../lib/metrics';
 const QDRANT_UPSERT_BATCH_SIZE = 100;
 
 export class QdrantVectorStore implements IVectorStore {
-  private embeddings: Embeddings;
+  private embeddings: Embeddings | null = null;
   private textSplitter: RecursiveCharacterTextSplitter;
 
   constructor() {
-    this.embeddings = getEmbeddingsProvider();
-
     this.textSplitter = new RecursiveCharacterTextSplitter({
       chunkSize: 500,
       chunkOverlap: 50,
     });
+  }
+
+  private getEmbeddings(): Embeddings {
+    if (!this.embeddings) {
+      this.embeddings = getEmbeddingsProvider();
+    }
+    return this.embeddings;
   }
 
   async upsertDocuments(documents: Document[]): Promise<void> {
@@ -33,7 +38,7 @@ export class QdrantVectorStore implements IVectorStore {
     const embeddingModel = getEmbeddingModelName();
     const texts = splitDocs.map((doc) => doc.pageContent);
     const embedStart = process.hrtime.bigint();
-    const vectors = await this.embeddings.embedDocuments(texts);
+    const vectors = await this.getEmbeddings().embedDocuments(texts);
     embeddingDuration.observe(Number(process.hrtime.bigint() - embedStart) / 1_000_000_000);
 
     const chunkRecords = splitDocs.map((doc, index) => {
@@ -105,7 +110,7 @@ export class QdrantVectorStore implements IVectorStore {
     limit = 5,
     workspaceId?: string
   ): Promise<VectorSearchResult[]> {
-    const queryVector = await this.embeddings.embedQuery(query);
+    const queryVector = await this.getEmbeddings().embedQuery(query);
 
     const mustFilters: Array<Record<string, unknown>> = [
       {

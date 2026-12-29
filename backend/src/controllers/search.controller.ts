@@ -1,12 +1,15 @@
 import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
+import { requireAuthContext } from '../utils/auth-context.utils';
 import { prisma } from '../db/prisma.client';
 import { sendSuccess } from '../utils/http-response.utils';
 
 export class SearchController {
   async search(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const workspaceId = req.user?.workspaceId || 'default';
+      const auth = requireAuthContext(req, res);
+      if (!auth) return;
+      const workspaceId = auth.workspaceId;
       const q = String(req.query.q || '').trim();
 
       if (!q || q.length < 2) {

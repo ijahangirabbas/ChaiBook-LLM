@@ -27,14 +27,15 @@ export const useAppStore = create<AppState>()(
         set({ loadingNotebooks: true, notebooksError: null })
         try {
           const fetched = await ApiService.getNotebooks()
-          const existingLocal = get().notebooks.filter(
-            (localNb) => !fetched.some((f) => f.id === localNb.id)
-          )
-          const merged = [...fetched, ...existingLocal]
-          set({ notebooks: merged, loadingNotebooks: false })
-          const activeId = get().activeNotebookId || merged[0]?.id
+          set({ notebooks: fetched, loadingNotebooks: false })
+          const activeId = get().activeNotebookId && fetched.some((nb) => nb.id === get().activeNotebookId)
+            ? get().activeNotebookId
+            : fetched[0]?.id || null
           if (activeId) {
+            set({ activeNotebookId: activeId })
             get().fetchNotebookSources(activeId)
+          } else {
+            set({ activeNotebookId: null, sources: [] })
           }
         } catch (err: any) {
           const is401 = err?.message?.includes('401') || err?.message?.includes('Unauthorized');
