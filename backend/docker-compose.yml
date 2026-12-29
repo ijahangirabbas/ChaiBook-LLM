@@ -16,12 +16,24 @@ services:
       - PORT=3001
       - NODE_ENV=production
       - PROCESS_ROLE=api
+      - DATABASE_URL=${DATABASE_URL:-}
+      - REDIS_URL=redis://redis:6379
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - JINA_API_KEY=${JINA_API_KEY:-}
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_API_KEY=${QDRANT_API_KEY:-}
       - QDRANT_COLLECTION_NAME=${QDRANT_COLLECTION_NAME:-chaibook_sources}
-      - REDIS_URL=redis://redis:6379
-      - DATABASE_URL=${DATABASE_URL:-}
+      - CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
+      - CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY:-}
+      - FRONTEND_URL=${FRONTEND_URL:-https://chaibook-llm.jahangirabbas.com}
+      - CORS_ORIGINS=${CORS_ORIGINS:-https://chaibook-llm.jahangirabbas.com,http://localhost:5173}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME:-chaibook-sources}
+      - METRICS_TOKEN=${METRICS_TOKEN:-}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
     volumes:
       - uploads_data:/app/uploads
     depends_on:
@@ -49,16 +61,21 @@ services:
       - PORT=3001
       - NODE_ENV=production
       - PROCESS_ROLE=worker
+      - DATABASE_URL=${DATABASE_URL:-}
+      - REDIS_URL=redis://redis:6379
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
       - JINA_API_KEY=${JINA_API_KEY:-}
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_API_KEY=${QDRANT_API_KEY:-}
       - QDRANT_COLLECTION_NAME=${QDRANT_COLLECTION_NAME:-chaibook_sources}
-      - REDIS_URL=redis://redis:6379
-      - DATABASE_URL=${DATABASE_URL:-}
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
       - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME:-chaibook-sources}
+      - METRICS_TOKEN=${METRICS_TOKEN:-}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
     depends_on:
       qdrant:
         condition: service_healthy

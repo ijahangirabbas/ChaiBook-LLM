@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { redisConnection } from '../queue/ingestion.queue';
 import { AuthenticatedRequest } from './auth.middleware';
 import { sendError } from '../utils/http-response.utils';
+import { requireAuthContext } from '../utils/auth-context.utils';
 
 const IDEMPOTENCY_TTL_SECONDS = 60 * 60 * 24;
 
@@ -93,7 +94,9 @@ export async function runIdempotencyGuard(
     return null;
   }
 
-  const workspaceId = req.user?.workspaceId || 'default';
+  const auth = requireAuthContext(req, res);
+  if (!auth) return null;
+  const workspaceId = auth.workspaceId;
   const existing = await getIdempotencyRecord(workspaceId, scope, idempotencyKey);
 
   if (existing?.status === 'completed') {

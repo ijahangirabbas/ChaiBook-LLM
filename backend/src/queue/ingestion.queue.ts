@@ -36,12 +36,28 @@ export const ingestionQueue = new Queue<ProcessSourceParams>(INGESTION_QUEUE_NAM
   },
 });
 
+function redactRedisTarget(redisUrl: string): { host: string; port: string; tls: boolean } {
+  try {
+    const parsed = new URL(redisUrl);
+    return {
+      host: parsed.hostname || 'unknown',
+      port: parsed.port || (parsed.protocol === 'rediss:' ? '6380' : '6379'),
+      tls: parsed.protocol === 'rediss:',
+    };
+  } catch {
+    return { host: 'unknown', port: 'unknown', tls: redisUrl.startsWith('rediss://') };
+  }
+}
+
 export async function checkRedisConnection(): Promise<{
   connected: boolean;
   status: string;
-  url: string;
+  host: string;
+  port: string;
+  tls: boolean;
   error?: string;
 }> {
+  const target = redactRedisTarget(rawRedisUrl);
   try {
     if (redisConnection.status === 'wait' || redisConnection.status === 'close') {
       await redisConnection.connect();
@@ -50,13 +66,13 @@ export async function checkRedisConnection(): Promise<{
     return {
       connected: res === 'PONG',
       status: redisConnection.status,
-      url: rawRedisUrl,
+      ...target,
     };
   } catch (err: any) {
     return {
       connected: false,
       status: redisConnection.status || 'disconnected',
-      url: rawRedisUrl,
+      ...target,
       error: err.message || 'Unable to connect to Redis server',
     };
   }

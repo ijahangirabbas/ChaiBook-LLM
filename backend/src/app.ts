@@ -105,14 +105,17 @@ app.get('/health', async (req, res) => {
   });
 });
 
-// Prometheus metrics (optional bearer token in production)
+// Prometheus metrics — fail closed unless METRICS_TOKEN is configured
 app.get('/metrics', async (req, res) => {
-  if (config.metricsToken) {
-    const auth = req.headers.authorization;
-    if (auth !== `Bearer ${config.metricsToken}`) {
-      res.status(401).json({ success: false, code: 'UNAUTHORIZED', message: 'Invalid metrics token' });
-      return;
-    }
+  if (!config.metricsToken) {
+    res.status(404).json({ success: false, code: 'NOT_FOUND', message: 'Metrics endpoint is disabled' });
+    return;
+  }
+
+  const auth = req.headers.authorization;
+  if (auth !== `Bearer ${config.metricsToken}`) {
+    res.status(401).json({ success: false, code: 'UNAUTHORIZED', message: 'Invalid metrics token' });
+    return;
   }
 
   res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');

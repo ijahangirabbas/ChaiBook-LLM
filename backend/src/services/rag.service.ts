@@ -19,7 +19,7 @@ export class RagService {
     query: string,
     notebookId: string,
     res: Response,
-    workspaceId = 'default',
+    workspaceId: string,
     conversationId?: string
   ): Promise<{ totalTokens: number; promptTokens: number; completionTokens: number }> {
     const startTime = Date.now();
